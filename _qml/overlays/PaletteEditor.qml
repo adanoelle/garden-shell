@@ -257,6 +257,8 @@ Item {
 
     function _serializeToml(data: var): string {
         let out = 'active = "' + root._tomlEscape(data.active || "sumi") + '"\n';
+        // Tone belongs to the collection, not a palette: carry it through.
+        if (data.tone > 0) out += "tone = " + Math.floor(data.tone) + "\n";
         const palettes = data.palettes || {};
         const names = Object.keys(palettes).sort();
         for (let i = 0; i < names.length; i++) {
@@ -296,6 +298,62 @@ Item {
             popupParent: root.popupParent
             onPaletteSelected: name => root.selectPalette(name)
             onPaletteDeleteRequested: name => root.deletePalette(name)
+        }
+
+        // Tone: dims whichever light palette is active.
+        Row {
+            spacing: 8
+
+            Text {
+                text: "tone"
+                color: Theme.text3
+                font.family: Theme.monoFont
+                font.pixelSize: Theme.fontMeta
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Repeater {
+                model: Theme.maxTone + 1
+
+                Rectangle {
+                    id: toneStop
+                    required property int index
+                    readonly property bool current: Theme.tone === index
+                    width: 28
+                    height: 24
+                    color: current ? Theme.baseHl
+                        : toneArea.containsMouse ? Theme.baseRaised : "transparent"
+                    border.color: current ? Theme.border : Theme.borderSub
+                    border.width: 1
+                    opacity: Theme.activeIsDark ? 0.4 : 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: toneStop.index
+                        color: toneStop.current ? Theme.text1 : Theme.text3
+                        font.family: Theme.monoFont
+                        font.pixelSize: Theme.fontMeta
+                    }
+
+                    MouseArea {
+                        id: toneArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: !Theme.activeIsDark
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Theme.setTone(toneStop.index)
+                    }
+                }
+            }
+
+            Text {
+                text: Theme.activeIsDark ? "dark palettes are not toned"
+                    : Theme.tone === 0 ? "as written" : "dimmed, same hues"
+                color: Theme.text4
+                font.family: Theme.monoFont
+                font.pixelSize: Theme.fontMeta
+                anchors.verticalCenter: parent.verticalCenter
+            }
         }
 
         // Editing palette title.

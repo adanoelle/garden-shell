@@ -200,15 +200,9 @@ impl HexColor {
     /// assert!(HexColor::new("#ffffff").unwrap().luminance() > 0.99);
     /// ```
     pub fn luminance(&self) -> f64 {
-        let linear = |channel: u8| {
-            let c = f64::from(channel) / 255.0;
-            if c <= 0.04045 {
-                c / 12.92
-            } else {
-                ((c + 0.055) / 1.055).powf(2.4)
-            }
-        };
-        0.2126 * linear(self.r()) + 0.7152 * linear(self.g()) + 0.0722 * linear(self.b())
+        0.2126 * srgb_to_linear(self.r())
+            + 0.7152 * srgb_to_linear(self.g())
+            + 0.0722 * srgb_to_linear(self.b())
     }
 
     /// Returns the WCAG contrast ratio against `other`, from 1.0 (the
@@ -217,6 +211,58 @@ impl HexColor {
         let (a, b) = (self.luminance(), other.luminance());
         (a.max(b) + 0.05) / (a.min(b) + 0.05)
     }
+
+    /// Returns the colour in OKLab: lightness `L` from 0.0 (black) to
+    /// 1.0 (white), then the green–red axis `a` and blue–yellow axis `b`.
+    ///
+    /// Equal steps of `L` look like equal steps of lightness, which is
+    /// what [`Palette::toned`] needs and sRGB values do not give.
+    pub fn to_oklab(&self) -> [f64; 3] {
+        let [r, g, b] = [self.r(), self.g(), self.b()].map(srgb_to_linear);
+        let l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b).cbrt();
+        let m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b).cbrt();
+        let s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b).cbrt();
+        [
+            0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+        ]
+    }
+
+    /// Builds a colour from OKLab, clipping to what sRGB can show.
+    pub fn from_oklab([lightness, a, b]: [f64; 3]) -> Self {
+        let l = (lightness + 0.3963377774 * a + 0.2158037573 * b).powi(3);
+        let m = (lightness - 0.1055613458 * a - 0.0638541728 * b).powi(3);
+        let s = (lightness - 0.0894841775 * a - 1.2914855480 * b).powi(3);
+        let [r, g, b] = [
+            4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+            -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
+        ]
+        .map(linear_to_srgb);
+        Self(format!("#{r:02x}{g:02x}{b:02x}"))
+    }
+}
+
+/// One sRGB channel, 0–255, as linear light from 0.0 to 1.0.
+fn srgb_to_linear(channel: u8) -> f64 {
+    let c = f64::from(channel) / 255.0;
+    if c <= 0.04045 {
+        c / 12.92
+    } else {
+        ((c + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+/// Linear light as one sRGB channel, clipped to 0–255.
+fn linear_to_srgb(linear: f64) -> u8 {
+    let c = linear.clamp(0.0, 1.0);
+    let encoded = if c <= 0.0031308 {
+        12.92 * c
+    } else {
+        1.055 * c.powf(1.0 / 2.4) - 0.055
+    };
+    (encoded * 255.0).round() as u8
 }
 
 impl TryFrom<String> for HexColor {
@@ -447,6 +493,88 @@ impl Palette {
             _ => true,
         }
     }
+
+    /// Returns this palette at a dimmer tone: the same hues on a less
+    /// bright ground, like toned paper in place of a white sheet.
+    ///
+    /// `tone` runs from 0 (the palette as written) to [`MAX_TONE`];
+    /// larger values are treated as [`MAX_TONE`]. Each step lowers the
+    /// surfaces and borders by [`TONE_STEP`] of OKLab lightness and adds
+    /// a little chroma so the ground does not turn grey. Text and the
+    /// three signal colours are then darkened until each keeps at least
+    /// [`TONE_CONTRAST_KEPT`] of the contrast it had against `base`, or
+    /// reaches [`TONE_INK_FLOOR`], below which ink would lose its hue.
+    ///
+    /// A dark palette is returned unchanged. Its ground is dim already,
+    /// and lifting it would do the opposite of what tone is for.
+    pub fn toned(&self, tone: u8) -> Palette {
+        let tone = tone.min(MAX_TONE);
+        let (Some(base), false) = (self.color(ColorRole::Base), self.is_dark()) else {
+            return self.clone();
+        };
+        if tone == 0 {
+            return self.clone();
+        }
+
+        let steps = f64::from(tone);
+        let chroma = 1.0 + TONE_CHROMA_GAIN * steps;
+        let lower = |color: &HexColor| {
+            let [l, a, b] = color.to_oklab();
+            HexColor::from_oklab([l - TONE_STEP * steps, a * chroma, b * chroma])
+        };
+        let toned_base = lower(base);
+
+        let mut toned = self.clone();
+        for (role, color) in &self.colors {
+            let new = match role {
+                ColorRole::BaseDeep
+                | ColorRole::Base
+                | ColorRole::BaseRaised
+                | ColorRole::BaseHl
+                | ColorRole::BorderSub
+                | ColorRole::Border => lower(color),
+                ColorRole::Text1
+                | ColorRole::Text2
+                | ColorRole::Text3
+                | ColorRole::Text4
+                | ColorRole::Accent
+                | ColorRole::Urgent
+                | ColorRole::Ok => {
+                    let wanted = color.contrast(base) * TONE_CONTRAST_KEPT;
+                    let [mut l, a, b] = color.to_oklab();
+                    let mut darker = color.clone();
+                    while darker.contrast(&toned_base) < wanted && l > TONE_INK_FLOOR {
+                        l -= 0.004;
+                        darker = HexColor::from_oklab([l, a, b]);
+                    }
+                    darker
+                }
+            };
+            toned.colors.insert(*role, new);
+        }
+        toned
+    }
+}
+
+/// The dimmest tone a palette can be shown at; see [`Palette::toned`].
+pub const MAX_TONE: u8 = 3;
+
+/// OKLab lightness taken off the surfaces by each tone step.
+const TONE_STEP: f64 = 0.04;
+
+/// Chroma added to the surfaces by each tone step, as a fraction.
+const TONE_CHROMA_GAIN: f64 = 0.05;
+
+/// Share of its original contrast against `base` that text and signal
+/// colours keep at any tone.
+const TONE_CONTRAST_KEPT: f64 = 0.93;
+
+/// OKLab lightness below which tone never darkens text: near black,
+/// but still the palette's own ink and not `#000000`.
+const TONE_INK_FLOOR: f64 = 0.22;
+
+fn is_zero(tone: &u8) -> bool {
+    *tone == 0
 }
 
 // ── PaletteCollection ─────────────────────────────────────────────────
@@ -472,6 +600,13 @@ pub struct PaletteCollection {
     /// The key into [`palettes`](Self::palettes) identifying the
     /// currently active palette.
     pub active: String,
+
+    /// How far the active palette is dimmed when it is applied, from 0
+    /// (as written) to [`MAX_TONE`]. Belongs to the room, not to a
+    /// palette: it stays put when `active` changes. See
+    /// [`Palette::toned`].
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub tone: u8,
 
     /// All available palettes, keyed by name.
     pub palettes: BTreeMap<String, Palette>,
@@ -533,10 +668,17 @@ impl PaletteCollection {
         self.palettes.get(&self.active)
     }
 
+    /// Returns the active palette at the collection's
+    /// [`tone`](Self::tone): the colours applications are given.
+    pub fn active_toned(&self) -> Option<Palette> {
+        self.active_palette().map(|p| p.toned(self.tone))
+    }
+
     /// Validates the entire collection.
     ///
     /// Checks that:
     /// - The [`active`](Self::active) palette exists in the collection.
+    /// - The [`tone`](Self::tone) is no higher than [`MAX_TONE`].
     /// - Every palette has all 13 [`ColorRole`] entries.
     ///
     /// # Errors
@@ -548,6 +690,13 @@ impl PaletteCollection {
 
         if !self.palettes.contains_key(&self.active) {
             errors.push(format!("active palette '{}' not found", self.active));
+        }
+
+        if self.tone > MAX_TONE {
+            errors.push(format!(
+                "tone {} is above the maximum {MAX_TONE}",
+                self.tone
+            ));
         }
 
         for (name, palette) in &self.palettes {
@@ -601,6 +750,105 @@ mod tests {
                 palette.colors.len()
             );
         }
+    }
+
+    #[test]
+    fn oklab_roundtrips() {
+        for hex in ["#000000", "#ffffff", "#e4dfd4", "#465a8c", "#a8425a"] {
+            let color = HexColor::new(hex).unwrap();
+            assert_eq!(HexColor::from_oklab(color.to_oklab()), color);
+        }
+    }
+
+    #[test]
+    fn tone_zero_changes_nothing() {
+        let col = PaletteCollection::from_toml(PALETTES_TOML).unwrap();
+        for palette in col.palettes.values() {
+            assert_eq!(palette.toned(0).colors, palette.colors);
+        }
+    }
+
+    #[test]
+    fn tone_leaves_dark_palettes_alone() {
+        let col = PaletteCollection::from_toml(PALETTES_TOML).unwrap();
+        let dark: Vec<_> = col.palettes.values().filter(|p| p.is_dark()).collect();
+        assert!(!dark.is_empty());
+        for palette in dark {
+            assert_eq!(palette.toned(MAX_TONE).colors, palette.colors);
+        }
+    }
+
+    #[test]
+    fn tone_dims_light_palettes_and_keeps_them_readable() {
+        let col = PaletteCollection::from_toml(PALETTES_TOML).unwrap();
+        let light: Vec<_> = col.palettes.values().filter(|p| !p.is_dark()).collect();
+        assert!(!light.is_empty());
+
+        for palette in light {
+            let base = &palette.colors[&ColorRole::Base];
+            let mut last = base.luminance();
+            for tone in 1..=MAX_TONE {
+                let toned = palette.toned(tone);
+                let toned_base = &toned.colors[&ColorRole::Base];
+                let name = &palette.name;
+
+                assert!(
+                    toned_base.luminance() < last,
+                    "{name} tone {tone} is no dimmer"
+                );
+                last = toned_base.luminance();
+                assert!(!toned.is_dark(), "{name} tone {tone} turned dark");
+                for role in [
+                    ColorRole::Text1,
+                    ColorRole::Text2,
+                    ColorRole::Text3,
+                    ColorRole::Text4,
+                    ColorRole::Accent,
+                    ColorRole::Urgent,
+                    ColorRole::Ok,
+                ] {
+                    let before = palette.colors[&role].contrast(base);
+                    let after = toned.colors[&role].contrast(toned_base);
+                    assert!(
+                        after >= before * TONE_CONTRAST_KEPT || after >= 7.0,
+                        "{name} tone {tone}: {role} fell from {before:.2} to {after:.2}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn tone_above_the_maximum_is_the_maximum() {
+        let col = PaletteCollection::from_toml(PALETTES_TOML).unwrap();
+        let berceau = &col.palettes["berceau"];
+        assert_eq!(berceau.toned(200).colors, berceau.toned(MAX_TONE).colors);
+    }
+
+    #[test]
+    fn tone_is_kept_in_toml_and_defaults_to_zero() {
+        let mut col = PaletteCollection::from_toml(PALETTES_TOML).unwrap();
+        assert_eq!(col.tone, 0);
+        assert!(!col.to_toml_pretty().unwrap().contains("\ntone = "));
+
+        col.tone = 2;
+        let again = PaletteCollection::from_toml(&col.to_toml_pretty().unwrap()).unwrap();
+        assert_eq!(again.tone, 2);
+        assert_eq!(
+            again.active_toned().unwrap().colors,
+            col.active_palette().unwrap().toned(2).colors
+        );
+    }
+
+    #[test]
+    fn validate_rejects_a_tone_above_the_maximum() {
+        let mut col = PaletteCollection::from_toml(PALETTES_TOML).unwrap();
+        col.tone = MAX_TONE + 1;
+        assert!(col
+            .validate()
+            .unwrap_err()
+            .iter()
+            .any(|e| e.contains("tone")));
     }
 
     #[test]

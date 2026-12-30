@@ -127,3 +127,26 @@ impl Palette {
     }
 }
 ```
+
+## Tone
+
+How bright a screen should be depends on the room, not on the palette. A
+light palette that suits a dim studio can glare in a lit office. Tone
+dims whichever light palette is active without changing its hues, like
+swapping a white sheet for toned paper.
+
+- It runs from 0 (the palette as written) to 3.
+- It is stored as `tone` beside `active` in `palettes.toml`, and stays
+  put when the palette is switched.
+- Each step lowers the surfaces and borders by a fixed amount of OKLab
+  lightness. Text and the three semantic colours are then darkened until
+  each keeps at least 93% of the contrast it had against `base`.
+- Dark palettes are left unchanged.
+
+Set it from Settings → palette, or with `garden-themes apply --tone 2`.
+
+The palettes themselves are never rewritten. `palettes.json`, the cache
+the shell reads, carries the active palette's toned colours as `applied`
+next to the palettes as written, so the palette editor still shows and
+saves each palette's own colours. The transform is `Palette::toned` in
+`crates/garden-core/src/palette.rs`.
