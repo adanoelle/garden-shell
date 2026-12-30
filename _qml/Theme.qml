@@ -140,6 +140,21 @@ Singleton {
         applyProcess.running = true;
     }
 
+    // ── Tone (how far a light palette is dimmed) ────────────────────
+
+    /// Current tone, 0 (as written) to maxTone. Kept in palettes.toml
+    /// beside `active`; it stays put when the palette is switched.
+    property int tone: 0
+    readonly property int maxTone: 3
+
+    /// Whether the active palette is a dark one, which tone leaves alone.
+    property bool activeIsDark: true
+
+    function setTone(level: int) {
+        applyProcess.command = [root._themesBin, "apply", "--tone", String(level)];
+        applyProcess.running = true;
+    }
+
     Process {
         id: applyProcess
         running: false
@@ -185,6 +200,15 @@ Singleton {
         root._applyColorMap(colors);
     }
 
+    /// Rough luminance of a "#rrggbb" string, enough to tell a dark
+    /// palette from a light one.
+    function _luminance(hex): real {
+        if (typeof hex !== "string" || hex.length !== 7) return 0;
+        return 0.2126 * parseInt(hex.substr(1, 2), 16)
+            + 0.7152 * parseInt(hex.substr(3, 2), 16)
+            + 0.0722 * parseInt(hex.substr(5, 2), 16);
+    }
+
     // ── Internal: parse JSON and update colors ──────────────────────
 
     function _loadPalette(jsonStr: string) {
@@ -203,8 +227,13 @@ Singleton {
             return;
         }
 
-        const c = palette.colors;
+        // `applied` is the active palette at the current tone; the
+        // palette's own colours stay as written for the editor.
+        const c = data.applied ?? palette.colors;
         if (!c) return;
+        root.tone = data.tone ?? 0;
+        root.activeIsDark = root._luminance(palette.colors?.["base"])
+            < root._luminance(palette.colors?.["text-1"]);
 
         // Update all 13 colors (hard cut, no animation).
         root._applyColorMap(c);

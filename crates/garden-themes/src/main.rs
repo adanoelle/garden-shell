@@ -21,6 +21,7 @@ use std::process::{Command, Stdio};
 use anyhow::{bail, Context, Result};
 use chrono::Utc;
 use clap::{Parser, Subcommand};
+use garden_core::palette::MAX_TONE;
 use garden_core::{Palette, PaletteCollection};
 use garden_themes::generators;
 use serde::Serialize;
@@ -73,6 +74,13 @@ enum Cmd {
         /// Also updates the `active` field in palettes.toml.
         #[arg(long)]
         name: Option<String>,
+
+        /// Dim the palette by this many steps (0 = as written).
+        /// Also updates the `tone` field in palettes.toml, where it
+        /// stays when the palette is switched. Dark palettes are not
+        /// affected.
+        #[arg(long, value_parser = clap::value_parser!(u8).range(0..=i64::from(MAX_TONE)))]
+        tone: Option<u8>,
     },
 
     /// Add built-in palettes from a shipped palettes.toml that the
@@ -103,7 +111,11 @@ fn main() -> Result<()> {
             name,
             output,
         } => cmd_generate(&palettes, name.as_deref(), &output),
-        Cmd::Apply { palettes, name } => cmd_apply(palettes.as_deref(), name.as_deref()),
+        Cmd::Apply {
+            palettes,
+            name,
+            tone,
+        } => cmd_apply(palettes.as_deref(), name.as_deref(), tone),
         Cmd::SyncBuiltins { shipped } => cmd_sync_builtins(&shipped),
     }
 }
@@ -190,7 +202,7 @@ fn cmd_generate(palettes_path: &Path, name: Option<&str>, output: &Path) -> Resu
         .get(palette_name)
         .with_context(|| format!("palette '{palette_name}' not found"))?;
 
-    let written = write_themes(palette, output)?;
+    let written = write_themes(&palette.toned(col.tone), output)?;
     write_palette_cache(&col, output)?;
 
     println!(
@@ -202,7 +214,7 @@ fn cmd_generate(palettes_path: &Path, name: Option<&str>, output: &Path) -> Resu
 }
 
 /// Generates themes into `$XDG_CONFIG_HOME/garden/themes/` for live use.
-fn cmd_apply(palettes_path: Option<&Path>, name: Option<&str>) -> Result<()> {
+fn cmd_apply(palettes_path: Option<&Path>, name: Option<&str>, tone: Option<u8>) -> Result<()> {
     let config_home = xdg_config_home()?;
     let garden_dir = config_home.join("garden");
 
@@ -213,30 +225,41 @@ fn cmd_apply(palettes_path: Option<&Path>, name: Option<&str>) -> Result<()> {
 
     let mut col = load_palettes(&palettes_file)?;
 
-    // If --name is given, update the active palette and write it back.
-    let palette_name = match name {
-        Some(n) => {
-            if !col.palettes.contains_key(n) {
-                bail!("palette '{n}' not found");
-            }
-            if col.active != n {
-                col.active = n.to_string();
-                let toml_out = col
-                    .to_toml_pretty()
-                    .map_err(|e| anyhow::anyhow!(e))
-                    .context("failed to serialize palettes")?;
-                write_atomic(&palettes_file, &format!("{toml_out}\n"))?;
-                println!("  active palette → \"{n}\"");
-            }
-            n.to_string()
+    // --name and --tone are remembered: write them back if they change
+    // anything.
+    let mut changed = false;
+    if let Some(n) = name {
+        if !col.palettes.contains_key(n) {
+            bail!("palette '{n}' not found");
         }
-        None => col.active.clone(),
-    };
+        if col.active != n {
+            col.active = n.to_string();
+            changed = true;
+            println!("  active palette → \"{n}\"");
+        }
+    }
+    if let Some(t) = tone {
+        if col.tone != t {
+            col.tone = t;
+            changed = true;
+            println!("  tone → {t}");
+        }
+    }
+    if changed {
+        let toml_out = col
+            .to_toml_pretty()
+            .map_err(|e| anyhow::anyhow!(e))
+            .context("failed to serialize palettes")?;
+        write_atomic(&palettes_file, &format!("{toml_out}\n"))?;
+    }
+    let palette_name = col.active.clone();
 
     let palette = col
         .palettes
         .get(&palette_name)
-        .with_context(|| format!("palette '{palette_name}' not found"))?;
+        .with_context(|| format!("palette '{palette_name}' not found"))?
+        .toned(col.tone);
+    let palette = &palette;
 
     let themes_dir = garden_dir.join("themes");
 
@@ -326,11 +349,21 @@ fn cmd_sync_builtins(shipped_path: &Path) -> Result<()> {
 /// This cache allows QML (which has `JSON.parse()` but no TOML parser)
 /// to read palette data via `FileView { watchChanges: true }`. The file
 /// is regenerated on every `generate` and `apply` invocation.
+///
+/// Besides the collection it carries `applied`: the active palette's
+/// colours at the current tone, which is what the shell draws with.
+/// `palettes` stays as written, for the palette editor.
 fn write_palette_cache(col: &PaletteCollection, output_root: &Path) -> Result<()> {
     fs::create_dir_all(output_root)
         .with_context(|| format!("failed to create directory {}", output_root.display()))?;
 
-    let json = serde_json::to_string_pretty(col).context("failed to serialize palette cache")?;
+    let mut cache = serde_json::to_value(col).context("failed to serialize palette cache")?;
+    cache["tone"] = col.tone.into();
+    if let Some(applied) = col.active_toned() {
+        cache["applied"] =
+            serde_json::to_value(applied.colors).context("failed to serialize applied colours")?;
+    }
+    let json = serde_json::to_string_pretty(&cache).context("failed to serialize palette cache")?;
     let dest = output_root.join("palettes.json");
     write_atomic(&dest, &format!("{json}\n"))?;
 
