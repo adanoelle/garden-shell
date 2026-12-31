@@ -3,17 +3,17 @@ import ".."
 import "../compositor"
 import "../services"
 
-/// The channel visible on the bar's output: its name, then its pages
-/// (niri columns) in strip order, then any floating windows.
+/// The pages (niri columns) of the channel visible on the bar's output,
+/// in strip order, then any floating windows.
 ///
-///   active page  — base-hl chip; 1 px accent underline when it holds
+///   active page  — text-1; 1 px accent underline when it holds
 ///                  keyboard focus
 ///   on-screen    — text-2
 ///   off-screen   — text-4 (scrolled out of the strip's view)
 ///   stacked      — `label ×n` for columns holding several tiles
 ///
-/// Full mode adds the active page's title. The name turns accent while
-/// a focus session runs (spec §10), and dims on an unfocused output.
+/// Full mode adds the active page's title. The channel names
+/// themselves are BarTab.
 Row {
     id: root
 
@@ -53,20 +53,6 @@ Row {
         return root._onScreen(c) ? Theme.text2 : Theme.text4;
     }
 
-    // ── Channel name ────────────────────────────────────────────────
-
-    BarSlot {
-        text: root.workspace?.label || "\u2014"
-        fontFamily: Theme.sansFont
-        fontSize: Theme.fontTitle
-        bold: true
-        color: !root.outputFocused ? Theme.text3
-            : NotificationService.focusActive ? Theme.accent : Theme.text1
-        tip: root.tip
-        tooltip: NotificationService.focusActive && root.outputFocused
-            ? "focus session" : ""
-    }
-
     // ── Pages ───────────────────────────────────────────────────────
 
     Repeater {
@@ -78,10 +64,8 @@ Row {
             text: ConfigService.appLabel(modelData.appId, modelData.title)
                 + (modelData.tiles > 1 ? " \u00d7" + modelData.tiles : "")
             fontFamily: Theme.sansFont
-            fontSize: Theme.fontBody
             maxTextWidth: 120
             color: root._pageColor(modelData)
-            selected: modelData.active
             marked: modelData.focused && root.outputFocused
             interactive: true
             tip: root.tip
@@ -96,7 +80,6 @@ Row {
         visible: root._floating.length > 0
         text: "+" + root._floating.length
         color: root._focusedFloating && root.outputFocused ? Theme.text1 : Theme.text3
-        selected: root._focusedFloating !== null
         marked: root._focusedFloating !== null && root.outputFocused
         interactive: true
         tip: root.tip
@@ -118,7 +101,6 @@ Row {
         visible: root.showTitle && text.length > 0
         text: _source?.title ?? ""
         fontFamily: Theme.sansFont
-        fontSize: Theme.fontBody
         maxTextWidth: 280
         color: Theme.text3
     }

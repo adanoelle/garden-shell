@@ -8,13 +8,13 @@ import "../services"
 
 /// Bar for one output.
 ///
-/// Each bar follows its own output: its channel dots, the channel
-/// visible there (name + pages), and that channel's bar mode. The
+/// Each bar follows its own output: its channels by name, the pages of
+/// the one visible there, and that channel's bar mode. The
 /// output holding keyboard focus is drawn at full strength; the other
 /// bars dim their channel name.
 ///
 /// Minimal mode is a 2 px rule that expands to a standard-height bar
-/// while hovered (spec §2: "2px → 30px on hover"). The exclusive zone
+/// while hovered (spec §2: "2px → full height on hover"). The exclusive zone
 /// stays 2 px, so the expanded bar overlays windows rather than
 /// shoving them down.
 PanelWindow {
@@ -48,9 +48,9 @@ PanelWindow {
     }
 
     implicitHeight: bar.showContent
-        ? ModeService.heightFor(bar.minimal ? "standard-bar" : bar.barMode)
+        ? Theme.barHeight(bar.screen)
         : ModeService.minimalHeight
-    exclusiveZone: ModeService.heightFor(bar.barMode)
+    exclusiveZone: ModeService.heightFor(bar.barMode, bar.screen)
     color: Theme.baseDeep
 
     // ── Minimal-mode reveal ─────────────────────────────────────────
@@ -92,14 +92,14 @@ PanelWindow {
         spacing: Theme.space1
         visible: bar.showContent
 
-        // Channel dots — every workspace on this output, in order.
+        // Channels — the workspaces on this output, by name, in order.
         Row {
             Layout.fillHeight: true
 
             Repeater {
                 model: bar.output?.workspaces ?? []
 
-                delegate: BarDot {
+                delegate: BarTab {
                     required property var modelData
                     workspace: modelData
                     outputFocused: bar.outputFocused
@@ -108,10 +108,20 @@ PanelWindow {
             }
         }
 
-        // Visible channel: name + pages.
+        Rectangle {
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: 14
+            Layout.leftMargin: Theme.space1
+            Layout.rightMargin: Theme.space1
+            Layout.alignment: Qt.AlignVCenter
+            visible: (bar.workspace?.windowCount ?? 0) > 0
+            color: Theme.border
+        }
+
+        // Pages of the visible channel.
         BarChannel {
             Layout.fillHeight: true
-            Layout.maximumWidth: bar.width * 0.6
+            Layout.maximumWidth: bar.width * 0.4
             clip: true
             workspace: bar.workspace
             outputFocused: bar.outputFocused
@@ -138,7 +148,7 @@ PanelWindow {
 
     // ── Edge rule ───────────────────────────────────────────────────
     //
-    // 1 px border-sub along the edge facing the desktop, in every mode —
+    // 1 px border along the edge facing the desktop, in every mode —
     // the minimal bar is just this rule on base-deep.
 
     Rectangle {
@@ -147,6 +157,6 @@ PanelWindow {
         anchors.bottom: bar._onTop ? parent.bottom : undefined
         anchors.top: bar._onTop ? undefined : parent.top
         height: 1
-        color: Theme.borderSub
+        color: Theme.border
     }
 }

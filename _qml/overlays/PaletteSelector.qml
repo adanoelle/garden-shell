@@ -62,7 +62,7 @@ Item {
                 color: Theme.text1
                 font.family: Theme.sansFont
                 font.pixelSize: Theme.fontBody
-                font.weight: Font.DemiBold
+                font.weight: Font.Medium
                 anchors.verticalCenter: parent.verticalCenter
             }
 
@@ -129,8 +129,10 @@ Item {
                         Rectangle {
                             anchors.fill: parent
                             color: rowDelegate.modelData.name === root.selectedPalette
-                                ? Theme.baseHl
-                                : rowHover.containsMouse ? Theme.baseRaised : "transparent"
+                                ? Theme.baseHl : "transparent"
+                            border.width: rowHover.containsMouse
+                                && rowDelegate.modelData.name !== root.selectedPalette ? 1 : 0
+                            border.color: Theme.border
                         }
 
                         // Selection area (stops before delete button).
@@ -180,7 +182,7 @@ Item {
                                 font.family: Theme.sansFont
                                 font.pixelSize: Theme.fontBody
                                 font.weight: rowDelegate.modelData.name === root.selectedPalette
-                                    ? Font.DemiBold : Font.Normal
+                                    ? Font.Medium : Font.Normal
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                         }

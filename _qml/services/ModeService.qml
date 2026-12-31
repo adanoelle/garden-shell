@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import "."
+import ".."
 import "../compositor"
 
 /// Per-channel mode management.
@@ -19,8 +20,10 @@ Singleton {
 
     // ── Bar height constants ────────────────────────────────────────
 
-    readonly property int fullHeight:     34
-    readonly property int standardHeight: 30
+    //
+    // Full and standard bars differ in what they show, not in height.
+    // The height comes from the display (Theme.barHeight).
+
     readonly property int minimalHeight:  2
 
     // ── Per-channel lookups ─────────────────────────────────────────
@@ -39,14 +42,14 @@ Singleton {
         return "standard-bar";
     }
 
-    /// Bar height for a bar mode.
-    function heightFor(barMode: string): int {
-        switch (barMode) {
-        case "full-bar":    return root.fullHeight;
-        case "minimal-bar": return root.minimalHeight;
-        default:            return root.standardHeight;
-        }
+    /// Bar height for a bar mode on a screen.
+    function heightFor(barMode: string, screen: var): int {
+        return barMode === "minimal-bar" ? root.minimalHeight : Theme.barHeight(screen);
     }
+
+    readonly property var _focusedScreen:
+        Quickshell.screens.find(s => s.name === CompositorService.focusedOutput)
+            ?? Quickshell.screens[0]
 
     // ── Focused channel ─────────────────────────────────────────────
 
@@ -63,7 +66,7 @@ Singleton {
     readonly property string barMode: root.barModeFor(CompositorService.activeWorkspace)
 
     /// The focused channel's bar height.
-    readonly property int currentHeight: root.heightFor(root.barMode)
+    readonly property int currentHeight: root.heightFor(root.barMode, root._focusedScreen)
 
     /// Offset for cards dropping from the focused output's bar.
     ///
@@ -72,5 +75,5 @@ Singleton {
     /// A minimal bar reserves only 2 px but is expanded (hovered) when
     /// clicked, overlaying the top of that space — clear the expansion.
     readonly property int panelOffset: (root.barMode === "minimal-bar"
-        ? root.standardHeight - root.minimalHeight : 0) + 4
+        ? Theme.barHeight(root._focusedScreen) - root.minimalHeight : 0) + 4
 }

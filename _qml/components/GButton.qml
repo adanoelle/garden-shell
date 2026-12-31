@@ -10,7 +10,7 @@ import ".."
 ///
 /// Variants:
 ///   danger: true  — urgent border on hover
-///   active: true  — accent fill (primary/confirm action)
+///   active: true  — flat fill, accent outline (primary/confirm action)
 Rectangle {
     id: root
 
@@ -21,17 +21,17 @@ Rectangle {
 
     width: _label.width + 24
     height: 28
-    color: root.active
-        ? Theme.accent
-        : (area.containsMouse ? Theme.baseRaised : Theme.base)
-    border.color: (area.containsMouse && root.danger) ? Theme.urgent : Theme.border
+    color: area.pressed ? Theme.text1 : root.active ? Theme.baseHl : Theme.base
+    border.color: area.containsMouse
+        ? (root.danger ? Theme.urgent : Theme.text3)
+        : root.active ? Theme.accent : Theme.border
     border.width: 1
 
     Text {
         id: _label
         anchors.centerIn: parent
         text: root.label
-        color: root.active ? Theme.baseDeep : Theme.text2
+        color: area.pressed ? Theme.baseDeep : root.active ? Theme.text1 : Theme.text2
         font.family: Theme.sansFont
         font.pixelSize: Theme.fontBody
     }

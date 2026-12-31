@@ -757,14 +757,19 @@ fn niri_output_contains_palette_colors() {
     let niri = generators::niri::Niri;
     let output = niri.generate(palette);
 
-    let base_deep = palette.color(ColorRole::BaseDeep).unwrap().as_str();
+    let text2 = palette.color(ColorRole::Text2).unwrap().as_str();
+    let border = palette.color(ColorRole::Border).unwrap().as_str();
     let urgent = palette.color(ColorRole::Urgent).unwrap().as_str();
     let accent = palette.color(ColorRole::Accent).unwrap().as_str();
     let ok = palette.color(ColorRole::Ok).unwrap().as_str();
 
     assert!(
-        output.contains(&format!("background-color \"{base_deep}\"")),
-        "missing background-color"
+        output.contains(&format!("        active-color \"{text2}\"")),
+        "missing focused border color"
+    );
+    assert!(
+        output.contains(&format!("        inactive-color \"{border}\"")),
+        "missing unfocused border color"
     );
     assert!(output.contains(urgent), "missing urgent color");
     assert!(output.contains(accent), "missing accent color");
@@ -778,13 +783,10 @@ fn niri_output_has_expected_structure() {
     let niri = generators::niri::Niri;
     let output = niri.generate(palette);
 
+    assert!(output.contains("layout {"), "missing layout block");
     assert!(
-        output.contains("background-color"),
-        "missing background-color"
-    );
-    assert!(
-        !output.contains("layout {"),
-        "layout block should not be in include"
+        !output.contains("background-color"),
+        "a background would hide the consumer's wallpaper"
     );
     assert!(
         output.contains("window-rule {"),
@@ -807,7 +809,7 @@ fn niri_output_has_expected_structure() {
 #[test]
 fn niri_relative_path() {
     let niri = generators::niri::Niri;
-    assert_eq!(niri.relative_path(), "niri/garden-colors.kdl");
+    assert_eq!(niri.relative_path(), "niri/garden.kdl");
 }
 
 // ── Obsidian ─────────────────────────────────────────────────────────

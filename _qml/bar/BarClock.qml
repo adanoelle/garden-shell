@@ -36,7 +36,6 @@ Row {
     BarSlot {
         text: String(clock.hours).padStart(2, "0") + ":"
             + String(clock.minutes).padStart(2, "0")
-        fontSize: Theme.fontTitle
         color: Theme.text1
         tip: root.tip
         tooltip: root._days[clock.date.getDay()] + " \u2022 "

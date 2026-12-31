@@ -226,12 +226,16 @@ Use these shared components instead of inline implementations:
 | Bar text slot (hover, hit target, tooltip) | `BarSlot` | `_qml/bar/BarSlot.qml` |
 
 **Design tokens** live in `Theme.qml` — use them instead of literals:
-`fontCaption/Meta/Body/Title/Large/Heading` (10–16 px), `space1–4`
+`fontCaption/Meta/Body/Title/Large/Heading` (11–18 px, a laptop and a
+wide set chosen by `Theme.wide`; the bar asks per screen: `barFont`,
+`barHeight`), `space1–4`
 (4 px grid), `motionQuick/Fast/Base` (120/150/200 ms). Containers have
-square corners (no `radius`); only status dots are round. Sans
+square corners (no `radius`); only status dots are round. Hover is a
+hairline box, a flat fill means state, pressed inverts; weights are Normal and
+Medium. Overlays sit on a flat 70% veil; dither is for the lock screen. Sans
 (`Theme.sansFont`) for human-facing text — names, actions, labels; mono
 for data and metadata — numbers, times, keys, ids, statuses. In sans
-strings use `\u2022` as the separator: M PLUS 1 gives `·` zero width.
+strings use `\u2022` as the separator: M PLUS 1 (a font choice) gives `·` zero width.
 
 **Compositor state is per output.** `CompositorService.outputs[name]`
 holds each output's workspaces (in index order) and its `active`
@@ -288,7 +292,11 @@ When adding theme/config integration with a new tool:
 
 ### Niri-specific
 
-Niri (as of 25.05) does **not** support `include` directives or runtime color
-IPC. Niri colors are set at Nix eval time via `programs.niri.settings` in fern
-and only change on `nixos-rebuild switch`. The `garden-themes` niri generator
-exists as reference output only.
+Niri supports `include` (25.11), with `optional=true` and `~` from 26.04. It
+merges an included `layout` block property by property and watches the file.
+`garden-themes` writes `~/.config/garden/themes/niri/garden.kdl` (border
+colors and host-tier rules); fern includes it at the end of the generated
+config, so borders follow a palette switch without a rebuild. An include with
+a syntax error fails the whole config: run `niri validate` on the output after
+changing the generator. Gaps, binds and everything else are still set in fern
+and need a rebuild.

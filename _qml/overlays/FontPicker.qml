@@ -39,7 +39,7 @@ Column {
         color: Theme.text2
         font.family: Theme.sansFont
         font.pixelSize: Theme.fontBody
-        font.weight: Font.DemiBold
+        font.weight: Font.Medium
         bottomPadding: 2
     }
 
@@ -59,10 +59,10 @@ Column {
 
                 width: chipLabel.width + 24
                 height: 30
-                color: chip.selected ? Theme.baseHl
-                    : (chipArea.containsMouse ? Theme.baseRaised : Theme.base)
+                color: chip.selected ? Theme.baseHl : Theme.base
                 border.width: 1
-                border.color: chip.selected ? Theme.accent : Theme.border
+                border.color: chip.selected ? Theme.accent
+                    : chipArea.containsMouse ? Theme.text3 : Theme.border
 
                 Text {
                     id: chipLabel

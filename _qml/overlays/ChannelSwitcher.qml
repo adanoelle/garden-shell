@@ -105,14 +105,6 @@ OverlayBase {
                         color: index === switcher._selectedIndex
                             ? Theme.baseHl : "transparent"
 
-                        // Selected left bar (ResultItem idiom).
-                        Rectangle {
-                            width: 2
-                            height: parent.height
-                            color: Theme.accent
-                            visible: channelDelegate.index === switcher._selectedIndex
-                        }
-
                         Column {
                             id: channelCol
                             anchors.left: parent.left
@@ -136,7 +128,7 @@ OverlayBase {
                                     font.family: Theme.sansFont
                                     font.pixelSize: Theme.fontLarge
                                     font.weight: channelDelegate.modelData.focused
-                                        ? Font.DemiBold : Font.Normal
+                                        ? Font.Medium : Font.Normal
                                 }
 
                                 Text {
@@ -213,7 +205,7 @@ OverlayBase {
 
         HintLabel {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "Esc close  \u00b7  \u2191\u2193 select  \u00b7  \u21b5 switch"
+            text: "esc close  \u00b7  \u2191\u2193 select  \u00b7  \u21b5 switch"
         }
     }
 

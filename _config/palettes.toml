@@ -482,3 +482,45 @@ text-1 = "#1c2021"
 accent = "#8c3f58"
 urgent = "#b23a26"
 ok = "#3a6a7c"
+
+[palettes.neutral-dark]
+name = "neutral-dark"
+subtitle = "dark -- near-neutral grey x amber, for judging colour"
+icon = "◼"
+builtin = true
+
+[palettes.neutral-dark.colors]
+base-deep = "#1f1e1c"
+base = "#1f1e1c"
+base-raised = "#2b2a28"
+base-hl = "#373533"
+border-sub = "#373533"
+border = "#494745"
+text-4 = "#656361"
+text-3 = "#8f8d8b"
+text-2 = "#a09e9c"
+text-1 = "#d5d3d0"
+accent = "#d9a441"
+urgent = "#e0645a"
+ok = "#a09e9c"
+
+[palettes.neutral-light]
+name = "neutral-light"
+subtitle = "light -- near-neutral grey x dark amber, for judging colour"
+icon = "◻"
+builtin = true
+
+[palettes.neutral-light.colors]
+base-deep = "#cccac8"
+base = "#cccac8"
+base-raised = "#c1bfbc"
+base-hl = "#b7b5b3"
+border-sub = "#b7b5b3"
+border = "#9c9a98"
+text-4 = "#82807e"
+text-3 = "#545250"
+text-2 = "#4e4c4a"
+text-1 = "#22201f"
+accent = "#7d5a0c"
+urgent = "#9d2c25"
+ok = "#4e4c4a"

@@ -196,7 +196,7 @@ OverlayBase {
                                     ? Theme.text1 : Theme.text3
                             font.family: Theme.sansFont
                             font.pixelSize: Theme.fontLarge
-                            font.bold: actionDelegate.index === menu._selectedIndex
+                            font.weight: actionDelegate.index === menu._selectedIndex ? Font.Medium : Font.Normal
 
                             MouseArea {
                                 anchors.fill: parent
@@ -222,7 +222,7 @@ OverlayBase {
 
         HintLabel {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "Esc close  \u00b7  \u2190\u2192 select  \u00b7  \u21b5 confirm"
+            text: "esc close  \u00b7  \u2190\u2192 select  \u00b7  \u21b5 confirm"
         }
     }
 }
