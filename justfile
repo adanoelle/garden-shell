@@ -128,9 +128,9 @@ dogfood:
     @echo "dogfood ready — check qs log if anything looks wrong:"
     @echo "  just qs-log"
 
-# Rebuild fern NixOS config with local garden-shell (deploys keybinds, niri config)
-switch:
-    sudo nixos-rebuild switch --flake {{fern}}#fern \
+# Rebuild this machine (or a named host) from the fern config with local garden-shell
+switch host=`hostname`:
+    sudo nixos-rebuild switch --flake {{fern}}#{{host}} \
         --override-input garden-shell path:$(pwd)
 
 # ── Documentation ───────────────────────────────────────────────
