@@ -179,7 +179,7 @@ justfile.
 | `qs-ipc <method>` | Call a garden IPC method | `just qs-ipc toggleSettings` |
 | `qs-ipc-show` | List available IPC methods | `just qs-ipc-show` |
 | `dogfood` | Build, test, restart, and smoke-test IPC | `just dogfood` |
-| `switch` | Rebuild fern with local garden-shell | `just switch` |
+| `switch [host]` | Rebuild this machine (or a named host) from the fern config with local garden-shell | `just switch` |
 | `book-serve` | Serve the book with live reload | `just book-serve` |
 | `book-build` | Build the book (also validates structure) | `just book-build` |
 
