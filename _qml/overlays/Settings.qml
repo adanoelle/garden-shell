@@ -195,6 +195,10 @@ OverlayBase {
                     clip: true
                     flickableDirection: Flickable.VerticalFlick
                     boundsBehavior: Flickable.StopAtBounds
+                    // Hold the page still while the palette list is open: the
+                    // list passes on any scroll past its own ends, which
+                    // would move the page and close the list.
+                    interactive: !paletteEditor.dropdownOpen
                     onContentYChanged: paletteEditor.closeDropdown()
 
                     Item {
