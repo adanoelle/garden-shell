@@ -698,13 +698,9 @@ fn set_color_scheme(dark: bool) {
 
 /// Triggers a smooth screen transition in niri.
 ///
-/// Niri (as of 25.05) does **not** support include directives or
-/// runtime color IPC — border/background colors are set at Nix eval
-/// time via `programs.niri.settings` and only change on
-/// `nixos-rebuild switch`. This transition is purely cosmetic: it
-/// signals the palette-switch moment so the user sees a brief fade
-/// even though niri's own colors remain unchanged until the next
-/// rebuild.
+/// Niri watches the generated file when the consumer's config includes
+/// it (see the niri generator), so the border colours need no signal.
+/// The transition fades the whole screen over the switch.
 fn reload_niri() {
     // Check if niri is running by attempting the IPC command.
     let status = Command::new("niri")
