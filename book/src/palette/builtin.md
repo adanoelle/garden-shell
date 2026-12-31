@@ -10,6 +10,8 @@
 |------|------|-----------|-------------|
 | ◐ | **mokume** | Dark — hague blue × warm cream | Default. Cool backgrounds with warm foreground text. Comfortable for long sessions. |
 | ● | **sumi** | Neutral — charcoal ink × amber | When you want no color bias in the background. Pure neutral grays with amber warmth in text. |
+| ◼ | **neutral-dark** | Dark — near-neutral grey × amber | Judging colour. `ok` is grey, so the only hues are amber and red. |
+| ◻ | **neutral-light** | Light — near-neutral grey × dark amber | The same, on a light ground. |
 | ○ | **kinu** | Light — raw silk × dark walnut | Daytime or bright environments. Light parchment background with dark walnut text. |
 | ◑ | **yoru** | Night — no blue light × deep amber | Late night. Eliminates blue light entirely. Deep amber tones throughout. |
 | ◔ | **shitanuri** | Dark — raw umber × terre verte | Under a painted wallpaper. Low-chroma earths that read as the underpainting beneath the picture, so the painting stays the only vivid thing on screen. |
