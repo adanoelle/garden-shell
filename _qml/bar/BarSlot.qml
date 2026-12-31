@@ -1,10 +1,12 @@
 import QtQuick
+import Quickshell
 import ".."
 
 /// One text slot in the bar — the bar's single interaction vocabulary.
 ///
 /// Full bar height hit target (no 5 px click targets). Interactive
-/// slots get a base-hl chip on hover and a pointer cursor; any slot
+/// slots get a hairline box on hover and a pointer cursor; a flat fill
+/// means state (`selected`), never the pointer; any slot
 /// with `tooltip` text shows it after the spec's 400 ms delay.
 ///
 /// Ambient slots (`ambient: true`) rest at text-4 and brighten to
@@ -17,7 +19,7 @@ Item {
     property string text: ""
     property color color: Theme.text3
     property string fontFamily: Theme.monoFont
-    property int fontSize: Theme.fontMeta
+    property int fontSize: Theme.barFont(root.QsWindow.window?.screen ?? null)
     property bool bold: false
 
     /// Tooltip text; empty = none.
@@ -26,17 +28,17 @@ Item {
     /// The owning bar's BarTooltip.
     property var tip: null
 
-    /// Clickable / scrollable: hover chip + pointer cursor.
+    /// Clickable / scrollable: hover box + pointer cursor.
     property bool interactive: false
 
-    /// Persistent base-hl chip (the active page).
+    /// Flat fill (the visible channel).
     property bool selected: false
 
-    /// 1 px accent underline on the chip (the keyboard-focused page).
+    /// 1 px accent underline (the keyboard-focused page).
     property bool marked: false
 
     /// Horizontal padding inside the hit target.
-    property int padding: 6
+    property int padding: 8
 
     /// Max label width before eliding (0 = unbounded).
     property int maxTextWidth: 0
@@ -55,7 +57,7 @@ Item {
     readonly property bool hovered: area.containsMouse
 
     implicitWidth: contentRow.implicitWidth + root.padding * 2
-    implicitHeight: parent ? parent.height : 30
+    implicitHeight: parent ? parent.height : 28
 
     function pulse() {
         holdTimer.restart();
@@ -65,10 +67,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        anchors.topMargin: 5
-        anchors.bottomMargin: 5
-        color: root.selected || (root.interactive && root.hovered)
-            ? Theme.baseHl : "transparent"
+        anchors.topMargin: 3
+        anchors.bottomMargin: 4
+        color: area.pressed ? Theme.text1
+            : root.selected ? Theme.baseHl : "transparent"
+        border.width: root.interactive && root.hovered && !root.selected ? 1 : 0
+        border.color: Theme.border
 
         Rectangle {
             anchors.left: parent.left
@@ -99,10 +103,11 @@ Item {
                 ? Math.min(implicitWidth, root.maxTextWidth) : implicitWidth
             elide: Text.ElideRight
             text: root.text
-            color: root.ambient ? root._displayColor : root.color
+            color: area.pressed ? Theme.baseDeep
+                : root.ambient ? root._displayColor : root.color
             font.family: root.fontFamily
             font.pixelSize: root.fontSize
-            font.weight: root.bold ? Font.DemiBold : Font.Normal
+            font.weight: root.bold ? Font.Medium : Font.Normal
         }
     }
 

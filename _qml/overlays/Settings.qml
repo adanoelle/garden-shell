@@ -129,7 +129,7 @@ OverlayBase {
                                 font.family: Theme.sansFont
                                 font.pixelSize: Theme.fontBody
                                 font.weight: settings._activeTab === "palette"
-                                    ? Font.DemiBold : Font.Normal
+                                    ? Font.Medium : Font.Normal
                             }
 
                             MouseArea {
@@ -155,7 +155,7 @@ OverlayBase {
                                 font.family: Theme.sansFont
                                 font.pixelSize: Theme.fontBody
                                 font.weight: settings._activeTab === "keybinds"
-                                    ? Font.DemiBold : Font.Normal
+                                    ? Font.Medium : Font.Normal
                             }
 
                             MouseArea {
@@ -231,7 +231,7 @@ OverlayBase {
 
         HintLabel {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "Esc close"
+            text: "esc close"
         }
     }
 }

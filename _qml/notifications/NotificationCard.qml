@@ -136,7 +136,7 @@ Rectangle {
                 color: Theme.text1
                 font.family: Theme.sansFont
                 font.pixelSize: Theme.fontTitle
-                font.bold: true
+                font.weight: Font.Medium
                 elide: Text.ElideRight
             }
 
@@ -159,7 +159,7 @@ Rectangle {
             color: Theme.text2
             font.family: Theme.sansFont
             font.pixelSize: Theme.fontBody
-            font.bold: true
+            font.weight: Font.Medium
             wrapMode: Text.Wrap
             maximumLineCount: 2
             elide: Text.ElideRight

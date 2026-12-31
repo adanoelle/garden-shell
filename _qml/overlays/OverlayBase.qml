@@ -25,7 +25,7 @@ import ".."
 ///   _onBeforeShow()  — reset state before the window becomes visible
 ///   _onBeforeClose() — cleanup before the hide animation starts
 ///
-/// All overlays share: dithered backdrop, click-outside-to-close, WlrLayer.Overlay,
+/// All overlays share: flat veil, click-outside-to-close, WlrLayer.Overlay,
 /// and the standard fade+slide animation pair.
 PanelWindow {
     id: root
@@ -144,7 +144,14 @@ PanelWindow {
 
     // ── Backdrop ─────────────────────────────────────────────────────
 
-    DitherOverlay { density: "dense" }
+    //
+    // The ground colour at 70%, flat. Dither is kept for the lock screen.
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.baseDeep
+        opacity: 0.7
+    }
 
     // Click outside content to close.
     MouseArea {

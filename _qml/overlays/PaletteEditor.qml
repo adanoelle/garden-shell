@@ -321,9 +321,9 @@ Item {
                     readonly property bool current: Theme.tone === index
                     width: 28
                     height: 24
-                    color: current ? Theme.baseHl
-                        : toneArea.containsMouse ? Theme.baseRaised : "transparent"
-                    border.color: current ? Theme.border : Theme.borderSub
+                    color: current ? Theme.baseHl : "transparent"
+                    border.color: toneArea.containsMouse ? Theme.text3
+                        : current ? Theme.border : Theme.borderSub
                     border.width: 1
                     opacity: Theme.activeIsDark ? 0.4 : 1
 
@@ -371,7 +371,7 @@ Item {
                 color: Theme.text1
                 font.family: Theme.sansFont
                 font.pixelSize: Theme.fontHeading
-                font.weight: Font.DemiBold
+                font.weight: Font.Medium
                 anchors.verticalCenter: parent.verticalCenter
             }
             Text {
@@ -437,7 +437,7 @@ Item {
                     color: Theme.text2
                     font.family: Theme.sansFont
                     font.pixelSize: Theme.fontBody
-                    font.weight: Font.DemiBold
+                    font.weight: Font.Medium
                 }
 
                 PalettePreview {
@@ -461,7 +461,7 @@ Item {
                 color: Theme.text2
                 font.family: Theme.sansFont
                 font.pixelSize: Theme.fontBody
-                font.weight: Font.DemiBold
+                font.weight: Font.Medium
             }
 
             FontPicker {

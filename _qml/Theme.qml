@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "compositor"
 import "services"
 
 /// Global theme singleton providing the 13 semantic color roles.
@@ -74,24 +75,45 @@ Singleton {
     // Sans for human-facing text (names, actions, labels); mono for
     // data and metadata (numbers, times, keys, ids).
     //
-    // M PLUS 1 (the default sans) gives U+00B7 (·) zero advance width —
-    // it collides with the next word. Separators in sans text use
-    // U+2022 (•), which it draws at the same visual weight; mono text
-    // keeps ·.
+    // M PLUS 1 (one of the sans choices) gives U+00B7 (·) zero advance
+    // width — it collides with the next word. Separators in sans text use
+    // U+2022 (•); mono text keeps ·.
+    //
+    // Weights are Font.Normal and Font.Medium only.
 
     /// Chosen in Settings → palette → typography; stored in
-    /// settings.json (ConfigService). Defaults: M PLUS 1, IBM Plex Mono.
+    /// settings.json (ConfigService). Defaults: Inter, Commit Mono.
     readonly property string sansFont: ConfigService.sansFont
     readonly property string monoFont: ConfigService.monoFont
 
     // ── Type scale (px) ─────────────────────────────────────────────
 
-    readonly property int fontCaption: 10   // section labels, timestamps
-    readonly property int fontMeta:    11   // data, metadata, hints
-    readonly property int fontBody:    12   // rows, body text, buttons
-    readonly property int fontTitle:   13   // bar channel, card titles
-    readonly property int fontLarge:   14   // inputs, switcher, power menu
-    readonly property int fontHeading: 16   // section headings
+    //
+    // Two sets, by the logical width of the display: one for a laptop
+    // panel, one for a wide monitor at desk distance. These follow the
+    // focused output, where overlays and panels open. The bar is on every
+    // output at once, so it asks for its own (barFont, barHeight).
+
+    /// Logical width from which a display takes the wide set.
+    readonly property int wideFrom: 2200
+
+    function isWide(screen: var): bool {
+        return (screen?.width ?? 0) >= root.wideFrom;
+    }
+
+    readonly property bool wide: root.isWide(
+        Quickshell.screens.find(s => s.name === CompositorService.focusedOutput)
+            ?? Quickshell.screens[0])
+
+    readonly property int fontCaption: 11                  // section labels, timestamps
+    readonly property int fontMeta:    root.wide ? 13 : 12 // data, metadata, hints
+    readonly property int fontBody:    root.wide ? 13 : 12 // rows, body text, buttons
+    readonly property int fontTitle:   root.wide ? 14 : 13 // card titles
+    readonly property int fontLarge:   root.wide ? 15 : 14 // inputs, switcher, power menu
+    readonly property int fontHeading: root.wide ? 18 : 16 // section headings
+
+    function barFont(screen: var): int   { return root.isWide(screen) ? 13 : 12; }
+    function barHeight(screen: var): int { return root.isWide(screen) ? 32 : 28; }
 
     // ── Spacing (4 px grid) ─────────────────────────────────────────
 

@@ -115,7 +115,7 @@ Item {
                     color: Theme.text2
                     font.family: Theme.sansFont
                     font.pixelSize: Theme.fontBody
-                    font.weight: Font.DemiBold
+                    font.weight: Font.Medium
                     bottomPadding: 2
                 }
 

@@ -105,7 +105,7 @@ OverlayBase {
                         color: Theme.text1
                         font.family: Theme.sansFont
                         font.pixelSize: Theme.fontTitle
-                        font.bold: true
+                        font.weight: Font.Medium
                     }
 
                     Text {
@@ -195,7 +195,7 @@ OverlayBase {
                                     color: Theme.text1
                                     font.family: Theme.sansFont
                                     font.pixelSize: Theme.fontBody
-                                    font.bold: true
+                                    font.weight: Font.Medium
                                     elide: Text.ElideRight
                                 }
 
@@ -239,7 +239,7 @@ OverlayBase {
 
         HintLabel {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "Esc close  \u00b7  j/k navigate  \u00b7  c clear"
+            text: "esc close  \u00b7  j/k navigate  \u00b7  c clear"
         }
     }
 }

@@ -29,35 +29,42 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 6
 
-                // Dot indicators.
-                Repeater {
-                    model: 3
-                    Rectangle {
-                        required property int index
-                        width: 6; height: 6; radius: 3
-                        color: index === 0 ? Theme.text2 : Theme.borderSub
+                // Channels, then the page.
+                Rectangle {
+                    width: studioLabel.width + 12
+                    height: 18
+                    color: Theme.baseHl
+
+                    Text {
+                        id: studioLabel
+                        anchors.centerIn: parent
+                        text: "studio"
+                        color: Theme.text1
+                        font.family: Theme.sansFont
+                        font.pixelSize: Theme.fontMeta
                     }
                 }
 
                 Text {
-                    text: "studio"
-                    color: Theme.text1
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "music"
+                    color: Theme.text3
                     font.family: Theme.sansFont
                     font.pixelSize: Theme.fontMeta
-                    font.bold: true
+                }
+
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: 12
+                    color: Theme.border
                 }
 
                 Text {
-                    text: "\u00b7"
-                    color: Theme.text4
-                    font.family: Theme.monoFont
-                    font.pixelSize: Theme.fontMeta
-                }
-
-                Text {
+                    anchors.verticalCenter: parent.verticalCenter
                     text: "kitty"
                     color: Theme.text2
-                    font.family: Theme.monoFont
+                    font.family: Theme.sansFont
                     font.pixelSize: Theme.fontMeta
                 }
             }

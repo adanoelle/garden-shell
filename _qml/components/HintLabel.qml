@@ -4,7 +4,7 @@ import ".."
 /// Keyboard-hint footer pill shown below overlays.
 ///
 /// Usage:
-///   HintLabel { text: "Esc close  ·  ↑↓ navigate  ·  ↵ run" }
+///   HintLabel { text: "esc close  ·  ↑↓ navigate  ·  ↵ run" }
 Rectangle {
     id: root
 

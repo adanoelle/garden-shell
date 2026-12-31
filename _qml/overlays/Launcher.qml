@@ -43,7 +43,7 @@ OverlayBase {
         id: content
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
-        width: 460
+        width: Theme.wide ? 560 : 460
         spacing: 8
         opacity: 0
 
@@ -90,10 +90,19 @@ OverlayBase {
                         color: Theme.text1
                         selectionColor: Theme.baseHl
                         selectedTextColor: Theme.text1
-                        font.family: Theme.monoFont
+                        font.family: Theme.sansFont
                         font.pixelSize: Theme.fontLarge
                         clip: true
                         focus: true
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: searchInput.text.length === 0
+                            text: "apps, channels, palettes"
+                            color: Theme.text3
+                            font.family: Theme.sansFont
+                            font.pixelSize: Theme.fontLarge
+                        }
 
                         onTextChanged: {
                             launcher._results = launcher._buildResults(text);
@@ -140,7 +149,7 @@ OverlayBase {
                         required property int index
 
                         primary:   modelData.name
-                        secondary: "[" + modelData.type + "]"
+                        secondary: modelData.type
                         selected:  index === resultList.currentIndex
                         onActivated: {
                             resultList.currentIndex = index;
@@ -153,7 +162,7 @@ OverlayBase {
 
         HintLabel {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "Esc close  \u00b7  \u2191\u2193 navigate  \u00b7  \u21b5 run"
+            text: "esc close  \u00b7  \u2191\u2193 navigate  \u00b7  \u21b5 run"
         }
     }
 

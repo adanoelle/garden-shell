@@ -23,19 +23,14 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.selected ? Theme.baseHl : (area.containsMouse ? Theme.baseRaised : "transparent")
-    }
-
-    // Selected left bar.
-    Rectangle {
-        width: 2
-        height: parent.height
-        color: root.selected ? Theme.accent : "transparent"
+        color: root.selected ? Theme.baseHl : "transparent"
+        border.width: area.containsMouse && !root.selected ? 1 : 0
+        border.color: Theme.border
     }
 
     Text {
         anchors.left: parent.left
-        anchors.leftMargin: 10
+        anchors.leftMargin: 12
         anchors.right: _secondary.left
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
@@ -43,14 +38,13 @@ Item {
         color: Theme.text1
         font.family: Theme.sansFont
         font.pixelSize: Theme.fontBody
-        font.weight: root.selected ? Font.DemiBold : Font.Normal
         elide: Text.ElideRight
     }
 
     Text {
         id: _secondary
         anchors.right: parent.right
-        anchors.rightMargin: 10
+        anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
         text: root.secondary
         color: Theme.text3

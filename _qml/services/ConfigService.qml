@@ -53,8 +53,8 @@ Singleton {
     // `fonts: { sans, mono }`. Theme.sansFont / Theme.monoFont follow
     // these; Settings → palette → typography writes them via setFont().
 
-    readonly property string defaultSansFont: "M PLUS 1"
-    readonly property string defaultMonoFont: "IBM Plex Mono"
+    readonly property string defaultSansFont: "Inter"
+    readonly property string defaultMonoFont: "CommitMono"
 
     property string sansFont: defaultSansFont
     property string monoFont: defaultMonoFont
@@ -64,8 +64,8 @@ Singleton {
     /// family is "CommitMono". Mono choices must be monospaced: they also
     /// drive the terminals (see _syncTerminalFonts), which lay text out
     /// on a fixed cell grid — hence Liberation Mono, not Liberation Sans.
-    readonly property var sansFontChoices: ["M PLUS 1", "Liberation Sans", "IBM Plex Sans"]
-    readonly property var monoFontChoices: ["IBM Plex Mono", "CommitMono", "Liberation Mono"]
+    readonly property var sansFontChoices: ["Inter", "M PLUS 1", "Liberation Sans", "IBM Plex Sans"]
+    readonly property var monoFontChoices: ["CommitMono", "IBM Plex Mono", "Liberation Mono"]
 
     // ── Settings file watcher ───────────────────────────────────────
 
