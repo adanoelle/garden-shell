@@ -6,7 +6,7 @@
   "apps": {},
   "channels": {
     "studio": {
-      "modes": ["minimal-bar"]
+      "modes": ["standard-bar", "underpainting"]
     },
     "research": {
       "modes": ["full-bar"]
