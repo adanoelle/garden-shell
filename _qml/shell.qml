@@ -8,6 +8,7 @@ import "osd"
 import "overlays"
 import "panels"
 import "services"
+import "wall"
 
 /// Garden Shell — root entry point.
 ///
@@ -37,6 +38,17 @@ ShellRoot {
         Bar {
             required property var modelData
             screen: modelData
+        }
+    }
+
+    // The grey rendition of the wallpaper, on channels that ask for it.
+    Variants {
+        model: Quickshell.screens
+
+        Underpainting {
+            required property var modelData
+            screen: modelData
+            output: modelData.name
         }
     }
 

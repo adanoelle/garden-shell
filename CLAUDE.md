@@ -243,6 +243,13 @@ workspace; columns are in strip order with stacked tiles grouped. Bars
 look up their own output (`outputState(screen.name)`) and their own
 channel's bar mode (`ModeService.barModeFor`).
 
+**Channel modes** (`channels.<name>.modes` in `settings.json`):
+`full-bar` / `standard-bar` / `minimal-bar` pick the bar;
+`underpainting` covers the wallpaper with a grey rendition of the same
+painting (`_qml/wall/Underpainting.qml`). The consumer supplies the images
+and niri's `place-within-backdrop` rule; fern does both in
+`modules/desktop/wallpaper.nix`.
+
 Import components with `import "../components"` from overlay files.
 
 **Animation durations:** Launcher uses 150 ms; ChannelSwitcher and Settings use
